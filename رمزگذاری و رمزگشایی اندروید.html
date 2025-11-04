@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رمزگذار و رمزگشای حروف چینی</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .description {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .password-section {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .password-input {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        input[type="password"] {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1.1rem;
+            width: 200px;
+            text-align: center;
+        }
+        
+        input[type="password"]::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+        
+        .input-section, .output-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #ffcc00;
+            display: flex;
+            align-items: center;
+        }
+        
+        h2 i {
+            margin-left: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #ffcc00;
+            box-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+        }
+        
+        textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        button i {
+            margin-left: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        button:hover i {
+            transform: scale(1.2) rotate(5deg);
+        }
+        
+        .output-text {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 120px;
+            font-size: 1.1rem;
+            border: 1px dashed rgba(255, 255, 255, 0.3);
+            word-break: break-word;
+            direction: ltr;
+            text-align: center;
+        }
+        
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            margin-top: 15px;
+            padding: 10px;
+            font-size: 0.9rem;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .live-clock {
+            font-weight: 500;
+            color: #ffcc00;
+            font-size: 1rem;
+            margin-top: 8px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transform: translateX(150%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+        }
+        
+        #encodeBtn {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+        }
+        
+        #decodeBtn {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+        }
+
+        /* استایل‌های واکنش‌گرا برای موبایل */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .password-input {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            input[type="password"] {
+                width: 100%;
+                max-width: 250px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                padding: 12px;
+                font-size: 1rem;
+            }
+            
+            .input-section, .output-section {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            h2 {
+                font-size: 1.3rem;
+            }
+            
+            input[type="password"],
+            input[type="text"],
+            textarea {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+            
+            button {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* بهبود قابلیت لمسی برای موبایل */
+        @media (hover: none) and (pointer: coarse) {
+            button:hover {
+                transform: none;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            }
+            
+            button:hover::before {
+                left: -100%;
+            }
+            
+            button:hover i {
+                transform: none;
+            }
+            
+            button:active {
+                transform: scale(0.98);
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>رمزگذار و رمزگشای حروف چینی🔐</h1>
+            <p class="description">سیستم پیشرفته رمزگذاری و رمزگشایی با استفاده از کاراکترهای چینی</p>
+        </header>
+        
+        <div class="password-section">
+            <h2><i>🔐</i> ورود به سیستم</h2>
+            <p>لطفاً رمز عبور را وارد کنید:</p>
+            <div class="password-input">
+                <input type="password" id="password" placeholder="رمز عبور">
+                <button id="loginBtn">🚀 ورود به سیستم</button>
+            </div>
+        </div>
+        
+        <div id="mainApp" class="hidden">
+            <div class="main-content">
+                <div class="input-section">
+                    
+                    <div class="form-group">
+                        <label for="input">ورودی (شامل کلید، علامت، متن و آکولادها):</label>
+                        <textarea id="input"></textarea>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button id="encodeBtn">
+                            <i>🔒</i> رمزگذاری
+                        </button>
+                        <button id="decodeBtn">
+                            <i>🔓</i> رمزگشایی
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="output-section">
+                    <h2><i>📤</i> خروجی</h2>
+                    <div class="output-text" id="output">نتیجه اینجا نمایش داده می‌شود...</div>
+                    <button class="copy-btn" id="copyBtn">
+                        <i>📋</i> کپی کردن نتیجه
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p></p>
+            <div class="live-clock" id="liveClock"></div>
+        </footer>
+    </div>
+    
+    <div class="notification" id="notification">متن با موفقیت کپی شد!</div>
+
+    <script>
+        // رمز عبور
+        const PASSWORD = "0137";
+        
+        // کاراکترهای چینی
+        const chinese = [
+            '去', '请', '钱', '前', '亲', '却', '卡', '其', '求', '我',
+            '为', '玩', '问', '万', '哇', '王', '网', '微', '喂', '胃',
+            '额', '饿', '俄', '噩', '齾', '鹗', '卾', '人', '日', '名',
+            '如', '猛', '肉', '入', '任', '忍', '热', '让', '刃', '壬',
+            '他', '貓', '太', '天', '她', '图', '听', '挺', '头', '条',
+            '题', '脱', '抬', '有', '吧', '把', '用', '与', '又', '也',
+            '要', '晕', '亿', '野', '油', '鱼', '雨', '雅', '壹', '啊',
+            '阿', '吖', '嗄', '锕', '呵', '錒', '是', '说', '谁', '三',
+            '事', '率', '岁', '四', '丝', '都', '的', '多', '点', '但',
+            '发', '分', '放', '非', '飞', '风', '方', '富', '犯', '个',
+            '给', '跟', '高', '刚', '搞', '管', '和', '好', '很', '会',
+            '号', '话', '回', '红', '活', '在', '抱', '做', '暖', '真',
+            '最', '着', '之', '只', '这', '再', '总', '下', '想', '小',
+            '先', '吗', '没', '么', '买', '们', '忙', '拿'
+        ];
+        
+// نگاشت جدید کاراکترها به اعداد (138 کاراکتر)
+const charToNum = {
+            ' ': 0,  // اسپیس
+            'ا': 1, 'ب': 2, 'پ': 3, 'ت': 4, 'ث': 5,
+            'ج': 6, 'چ': 7, 'ح': 8, 'خ': 9, 'د': 10,
+            'ذ': 11, 'ر': 12, 'ز': 13, 'ژ': 14, 'س': 15,
+            'ش': 16, 'ص': 17, 'ض': 18, 'ط': 19, 'ظ': 20,
+            'ع': 21, 'غ': 22, 'ف': 23, 'ق': 24, 'ک': 25,
+            'گ': 26, 'ل': 27, 'م': 28, 'ن': 29, 'و': 30,
+            'ه': 31, 'ی': 32,
+            '0': 33, '1': 34, '2': 35, '3': 36, '4': 37, '5': 38, '6': 39, '7': 40, '8': 41, '9': 42,
+            'a': 43, 'b': 44, 'c': 45, 'd': 46, 'e': 47, 'f': 48, 'g': 49, 'h': 50, 'i': 51, 'j': 52,
+            'k': 53, 'l': 54, 'm': 55, 'n': 56, 'o': 57, 'p': 58, 'q': 59, 'r': 60, 's': 61, 't': 62,
+            'u': 63, 'v': 64, 'w': 65, 'x': 66, 'y': 67, 'z': 68,
+            ':': 69, '،': 70, '.': 71, '(': 72, ')': 73, '!': 74, '؟': 75, '|': 76,
+            'A': 77, 'B': 78, 'C': 79, 'D': 80, 'E': 81, 'F': 82, 'G': 83, 'H': 84, 'I': 85,
+            'J': 86, 'K': 87, 'L': 88, 'M': 89, 'N': 90, 'O': 91, 'P': 92, 'Q': 93, 'R': 94,
+            'S': 95, 'T': 96, 'U': 97, 'V': 98, 'W': 99, 'X': 100, 'Y': 101, 'Z': 102,
+            '$': 103, '^': 104, '\\': 105, '?': 106, '>': 107, '<': 108, ',': 109, '"': 110,
+            ']': 111, '[': 112, '_': 113, '&': 114, '@': 115,
+            ')Enter(': 116,  // خط جدید
+            '%': 117, ';': 118, 'ة': 119, '؛': 120, 'ـ': 121,
+            '«': 122, '»': 123, 'ي': 124, 'ؤ': 125, 'ء': 126,
+            'آ': 127, 'إ': 128, 'أ': 129, 'ۀ': 130,
+            'ً': 131, 'ٌ': 132, 'ٍ': 133, 'َ': 134, 'ُ': 135, 'ِ': 136, 'ّ': 137
+        };
+        
+        // ایجاد نگاشت معکوس (اعداد به حروف فارسی)
+        const numToChar = {};
+        for (let char in charToNum) {
+            numToChar[charToNum[char]] = char;
+        }
+        
+        // ایجاد نگاشت کاراکترهای چینی به اعداد (برای بررسی وجود)
+        const chineseToNum = {};
+        chinese.forEach((ch, index) => {
+            chineseToNum[ch] = index;
+        });
+        
+        // عناصر DOM
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('loginBtn');
+        const mainApp = document.getElementById('mainApp');
+        const encodeBtn = document.getElementById('encodeBtn');
+        const decodeBtn = document.getElementById('decodeBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const output = document.getElementById('output');
+        const notification = document.getElementById('notification');
+        const liveClock = document.getElementById('liveClock');
+
+        // ساعت زنده
+        function updateClock() {
+            const now = new Date();
+            const days = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
+            const day = days[now.getDay()];
+            const time = now.toLocaleTimeString('fa-IR');
+            const date = now.toLocaleDateString('fa-IR');
+            liveClock.innerHTML = `${day}، ${date} - ${time}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+        
+        // بررسی رمز عبور
+        loginBtn.addEventListener('click', function() {
+            if (passwordInput.value === PASSWORD) {
+                mainApp.classList.remove('hidden');
+                document.querySelector('.password-section').classList.add('hidden');
+                showNotification('ورود موفقیت‌آمیز!', 'success');
+            } else {
+                showNotification('رمز عبور نادرست است!', 'error');
+                passwordInput.value = '';
+            }
+        });
+        
+        // تابع پردازش مشترک
+        function processText(mode) {
+            const input = document.getElementById('input').value;
+            
+            // تجزیه ورودی برای کلید و علامت
+            const match = input.match(/^(\d+)([+-])/);
+            if (!match) {
+                output.textContent = 'خطا: فرمت ورودی نامعتبر! باید با عدد و + یا - شروع شود.';
+                return;
+            }
+            const keyStr = match[1];
+            const sign = match[2];
+            const key = parseInt(keyStr);
+            const text = input.substring(match[0].length);
+            
+            // ساخت لیست reordered
+            const length = chinese.length;
+            let reordered = [];
+            let current = key % length;
+            for (let i = 0; i < length; i++) {
+                reordered.push(chinese[current]);
+                if (sign === '+') {
+                    current = (current + 1) % length;
+                } else {
+                    current = (current - 1 + length) % length;
+                }
+            }
+            
+            let result = '';
+            
+            if (mode === 'encode') {
+                // رمزگذاری با حفظ آکولادها
+                let mode_flag = false;
+                let result_text = '';
+                for (let char of text) {
+                    if (char === '{' || char === '}') {
+                        result_text += char;
+                        mode_flag = !mode_flag;
+                        continue;
+                    }
+                    if (mode_flag) {
+                        const num = charToNum[char] || 0;
+                        if (num >= length) {
+                            result = 'خطا: شماره خارج از محدوده!';
+                            output.textContent = result;
+                            return;
+                        }
+                        result_text += reordered[num];
+                    } else {
+                        result_text += char;
+                    }
+                }
+                result = keyStr + sign + result_text;
+            } else {
+                // رمزگشایی: decode همه کاراکترهای چینی، نگه داشتن بقیه
+                let result_text = '';
+                for (let char of text) {
+                    if (chineseToNum.hasOwnProperty(char)) {
+                        const idx = reordered.indexOf(char);
+                        if (idx === -1) {
+                            result = 'خطا: کاراکتر چینی نامعتبر!';
+                            output.textContent = result;
+                            return;
+                        }
+                        const pers_char = numToChar[idx] || '?';
+                        result_text += pers_char;
+                    } else {
+                        result_text += char;
+                    }
+                }
+                result = result_text;
+            }
+            
+            output.textContent = result;
+        }
+        
+        // اجرای رمزگذاری
+        encodeBtn.addEventListener('click', function() {
+            processText('encode');
+        });
+        
+        // اجرای رمزگشایی
+        decodeBtn.addEventListener('click', function() {
+            processText('decode');
+        });
+        
+        // کپی کردن نتیجه
+        copyBtn.addEventListener('click', function() {
+            const outputText = output.textContent;
+            if (outputText && outputText !== 'نتیجه اینجا نمایش داده می‌شود...') {
+                navigator.clipboard.writeText(outputText).then(() => {
+                    showNotification('متن با موفقیت کپی شد!', 'success');
+                }).catch(err => {
+                    console.error('خطا در کپی کردن:', err);
+                    showNotification('خطا در کپی کردن متن!', 'error');
+                });
+            }
+        });
+        
+        // نمایش اعلان
+        function showNotification(message, type = 'success') {
+            notification.textContent = message;
+            notification.style.background = type === 'success' ? '#4CAF50' : '#f44336';
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // اجازه ورود با دکمه Enter در فیلد رمز عبور
+        passwordInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                loginBtn.click();
+            }
+        });
+
+        // بهبود تجربه لمسی برای موبایل
+        document.addEventListener('touchstart', function() {}, {passive: true});
+    </script>
+</body>
+</html>
